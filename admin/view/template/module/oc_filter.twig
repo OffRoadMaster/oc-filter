@@ -1,0 +1,129 @@
+{{ header }}{{ column_left }}
+<div id="content">
+  <div class="page-header">
+    <div class="container-fluid">
+      <div class="float-end">
+        <button type="submit" form="form-oc-filter" data-bs-toggle="tooltip" title="{{ button_save }}" class="btn btn-primary"><i class="fa-solid fa-save"></i></button>
+        <button type="button" id="button-rebuild" data-url="{{ rebuild }}" data-bs-toggle="tooltip" title="{{ button_rebuild }}" class="btn btn-warning"><i class="fa-solid fa-rotate"></i></button>
+        <a href="{{ cancel }}" data-bs-toggle="tooltip" title="{{ button_cancel }}" class="btn btn-light"><i class="fa-solid fa-reply"></i></a>
+      </div>
+      <h1>{{ heading_title }}</h1>
+      <ol class="breadcrumb">
+        {% for breadcrumb in breadcrumbs %}
+          <li class="breadcrumb-item"><a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a></li>
+        {% endfor %}
+      </ol>
+    </div>
+  </div>
+  <div class="container-fluid">
+    {% if error_warning %}
+      <div class="alert alert-danger alert-dismissible"><i class="fa-solid fa-circle-exclamation"></i> {{ error_warning }} <button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>
+    {% endif %}
+    {% if success %}
+      <div class="alert alert-success alert-dismissible"><i class="fa-solid fa-check-circle"></i> {{ success }} <button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>
+    {% endif %}
+    <div id="oc-filter-alert"></div>
+    <div class="card">
+      <div class="card-header"><i class="fa-solid fa-filter"></i> {{ text_edit }}</div>
+      <div class="card-body">
+        <form id="form-oc-filter" action="{{ action }}" method="post">
+          <div class="row mb-3 required">
+            <label for="input-name" class="col-sm-2 col-form-label">{{ entry_name }}</label>
+            <div class="col-sm-10">
+              <input type="text" name="name" value="{{ name }}" id="input-name" class="form-control" />
+              {% if error_name %}<div class="invalid-feedback d-block">{{ error_name }}</div>{% endif %}
+            </div>
+          </div>
+          <div class="row mb-3 required">
+            <label for="input-title" class="col-sm-2 col-form-label">{{ entry_title }}</label>
+            <div class="col-sm-10">
+              <input type="text" name="title" value="{{ title }}" id="input-title" class="form-control" />
+              {% if error_title %}<div class="invalid-feedback d-block">{{ error_title }}</div>{% endif %}
+            </div>
+          </div>
+          <div class="row mb-3">
+            <label for="input-status" class="col-sm-2 col-form-label">{{ entry_status }}</label>
+            <div class="col-sm-10">
+              <select name="status" id="input-status" class="form-select">
+                <option value="1"{% if status %} selected{% endif %}>{{ text_enabled }}</option>
+                <option value="0"{% if not status %} selected{% endif %}>{{ text_disabled }}</option>
+              </select>
+            </div>
+          </div>
+          <div class="row mb-3">
+            <label for="input-auto-index" class="col-sm-2 col-form-label">{{ entry_auto_index }}</label>
+            <div class="col-sm-10">
+              <select name="auto_index" id="input-auto-index" class="form-select">
+                <option value="1"{% if auto_index %} selected{% endif %}>{{ text_enabled }}</option>
+                <option value="0"{% if not auto_index %} selected{% endif %}>{{ text_disabled }}</option>
+              </select>
+              <div class="form-text">{{ text_help_index }}</div>
+              <div class="form-text">{{ text_language_ids }}</div>
+            </div>
+          </div>
+          <div class="row mb-3">
+            <label for="input-show-counts" class="col-sm-2 col-form-label">{{ entry_show_counts }}</label>
+            <div class="col-sm-10">
+              <select name="show_counts" id="input-show-counts" class="form-select">
+                <option value="1"{% if show_counts %} selected{% endif %}>{{ text_enabled }}</option>
+                <option value="0"{% if not show_counts %} selected{% endif %}>{{ text_disabled }}</option>
+              </select>
+            </div>
+          </div>
+          <div class="row mb-3">
+            <label class="col-sm-2 col-form-label">{{ entry_attributes }}</label>
+            <div class="col-sm-10">
+              <div class="border rounded p-3" style="max-height: 320px; overflow: auto;">
+                {% for attribute in attributes_all %}
+                  <div class="form-check">
+                    <input type="checkbox" name="attributes[]" value="{{ attribute.attribute_id }}" id="attribute-{{ attribute.attribute_id }}" class="form-check-input"{% if attribute.attribute_id in attributes %} checked{% endif %} />
+                    <label for="attribute-{{ attribute.attribute_id }}" class="form-check-label"><strong>{{ attribute.attribute_group }}</strong> &raquo; {{ attribute.name }}</label>
+                  </div>
+                {% endfor %}
+              </div>
+              <button type="button" class="btn btn-link p-0 mt-2" onclick="$('#form-oc-filter input[name^=attributes]').prop('checked', true);">{{ text_select_all }}</button>
+              <span class="text-muted mx-2">|</span>
+              <button type="button" class="btn btn-link p-0 mt-2" onclick="$('#form-oc-filter input[name^=attributes]').prop('checked', false);">{{ text_unselect_all }}</button>
+            </div>
+          </div>
+          <div class="row mb-3">
+            <label for="input-ajax-container" class="col-sm-2 col-form-label">{{ entry_ajax_container }}</label>
+            <div class="col-sm-10"><input type="text" name="ajax_container" value="{{ ajax_container }}" id="input-ajax-container" class="form-control" /></div>
+          </div>
+          <div class="row mb-3">
+            <label for="input-pagination-container" class="col-sm-2 col-form-label">{{ entry_pagination_container }}</label>
+            <div class="col-sm-10"><input type="text" name="pagination_container" value="{{ pagination_container }}" id="input-pagination-container" class="form-control" /></div>
+          </div>
+          <div class="row mb-3">
+            <label for="input-limit" class="col-sm-2 col-form-label">{{ entry_limit }}</label>
+            <div class="col-sm-10"><input type="number" name="limit" value="{{ limit }}" id="input-limit" class="form-control" min="1" max="500" /></div>
+          </div>
+          <div class="row mb-3">
+            <label for="input-sort-order" class="col-sm-2 col-form-label">{{ entry_sort_order }}</label>
+            <div class="col-sm-10"><input type="number" name="sort_order" value="{{ sort_order }}" id="input-sort-order" class="form-control" /></div>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+$('#button-rebuild').on('click', function() {
+  const $button = $(this);
+  $button.prop('disabled', true);
+  $.ajax({
+    url: $button.data('url'),
+    dataType: 'json',
+    complete: function() { $button.prop('disabled', false); },
+    success: function(json) {
+      if (json.error) {
+        $('#oc-filter-alert').html('<div class="alert alert-danger alert-dismissible"><i class="fa-solid fa-circle-exclamation"></i> ' + json.error + '<button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>');
+      }
+      if (json.success) {
+        $('#oc-filter-alert').html('<div class="alert alert-success alert-dismissible"><i class="fa-solid fa-check-circle"></i> ' + json.success + '<button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>');
+      }
+    }
+  });
+});
+</script>
+{{ footer }}
