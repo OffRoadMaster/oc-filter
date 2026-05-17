@@ -1,0 +1,22 @@
+<div class="oc-filter card mb-3" data-ajax-url="{{ ajax_url }}" data-product-container="{{ ajax_container }}" data-pagination-container="{{ pagination_container }}" data-category-id="{{ category_id }}">
+  <div class="card-header"><i class="fa-solid fa-filter"></i> {{ heading_title }}</div>
+  <div class="card-body">
+    <form class="oc-filter__form">
+      {% for group in groups %}
+        <div class="mb-3">
+          <label for="oc-filter-{{ group.attribute_id }}" class="form-label">{{ group.name }}</label>
+          <select id="oc-filter-{{ group.attribute_id }}" name="ocf[{{ group.attribute_id }}]" class="form-select oc-filter__select">
+            <option value="">{{ text_all }}</option>
+            {% for value in group.values %}
+              <option value="{{ value.hash }}"{% if selected[group.attribute_id] is defined and selected[group.attribute_id] == value.hash %} selected{% endif %}>{{ value.text }}{% if show_counts %} ({{ value.total }}){% endif %}</option>
+            {% endfor %}
+          </select>
+        </div>
+      {% endfor %}
+      <div class="d-grid gap-2">
+        <button type="submit" class="btn btn-primary">{{ button_filter }}</button>
+        <button type="button" class="btn btn-light oc-filter__reset">{{ text_reset }}</button>
+      </div>
+    </form>
+  </div>
+</div>
